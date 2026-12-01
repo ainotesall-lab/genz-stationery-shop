@@ -46,7 +46,31 @@ async function init(){
  if(!data||!data.length){$("m").textContent="This account is not an admin.";await sb.auth.signOut();return}
  $("login").classList.add("hide");$("app").classList.remove("hide");loadP();loadO();
 }
-async function adminlogin(){
+
+async function adminLogin(){
+  if(!cfgOk()) return;
+
+  $("m").textContent = "Checking login...";
+
+  try {
+    const {data, error} = await sb.auth.signInWithPassword({
+      email: $("em").value.trim(),
+      password: $("pw").value
+    });
+
+    if(error){
+      $("m").textContent = "Login Error: " + error.message;
+      return;
+    }
+
+    $("m").textContent = "Login successful. Checking admin...";
+    await init();
+
+  } catch(e) {
+    $("m").textContent = "Error: " + e.message;
+  }
+}
+
  if(!cfgOk())return;
  const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
  if(error){$("m").textContent=error.message;return}$("m").textContent="";init();
