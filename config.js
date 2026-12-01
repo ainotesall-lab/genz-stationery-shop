@@ -1,6 +1,6 @@
 // ===== EDIT THESE 4 LINES ONLY =====
 window.CFG = {
-  SUPABASE_URL: "https://bscpshauncufeuztvvev.supabase.co/rest/v1",
+  SUPABASE_URL: "https://bscpshauncufeuztvvev.supabase.co",
   SUPABASE_KEY: "sb_publishable_j2BHdRZoaJ1xYHuOOE7osQ_AfjrVQBI",
   UPI_ID: "yourupiid@bank",
   INSTA: "https://instagram.com/YOUR_INSTAGRAM_USERNAME",
