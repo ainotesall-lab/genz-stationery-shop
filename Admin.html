@@ -39,14 +39,47 @@ function cfgOk(){
  if(window.CFG_ERROR){$("m").textContent=window.CFG_ERROR;return false}
  return true}
 async function init(){
- if(!cfgOk())return;
- const {data:{session}}=await sb.auth.getSession();
- if(!session)return;
- const {data}=await sb.from("admins").select("user_id").eq("user_id",session.user.id);
- if(!data||!data.length){$("m").textContent="This account is not an admin.";await sb.auth.signOut();return}
- $("login").classList.add("hide");$("app").classList.remove("hide");loadP();loadO();
-}
+  try {
+    if(!cfgOk()) return;
 
+    const {data, error} = await sb.auth.getSession();
+
+    if(error){
+      $("m").textContent = "Session Error: " + error.message;
+      return;
+    }
+
+    if(!data.session){
+      $("m").textContent = "Session not found. Please login again.";
+      return;
+    }
+
+    const result = await sb.from("admins")
+      .select("user_id")
+      .eq("user_id", data.session.user.id);
+
+    if(result.error){
+      $("m").textContent = "Admin Check Error: " + result.error.message;
+      return;
+    }
+
+    if(!result.data || !result.data.length){
+      $("m").textContent = "This account is not an admin.";
+      await sb.auth.signOut();
+      return;
+    }
+
+    $("m").textContent = "Admin verified!";
+    $("login").classList.add("hide");
+    $("app").classList.remove("hide");
+
+    loadP();
+    loadO();
+
+  } catch(e) {
+    $("m").textContent = "Error: " + e.message;
+  }
+}
 async function adminLogin(){
   if(!cfgOk()) return;
 
