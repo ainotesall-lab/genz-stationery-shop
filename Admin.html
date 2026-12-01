@@ -70,11 +70,6 @@ async function adminLogin(){
     $("m").textContent = "Error: " + e.message;
   }
 }
-
- if(!cfgOk())return;
- const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
- if(error){$("m").textContent=error.message;return}$("m").textContent="";init();
-}
 async function logout(){await sb.auth.signOut();location.reload()}
 function tab(t){$("pTab").classList.toggle("hide",t!="p");$("oTab").classList.toggle("hide",t!="o");if(t=="o")loadO()}
 async function loadP(){
