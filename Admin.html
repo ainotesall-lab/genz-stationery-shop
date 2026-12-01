@@ -98,27 +98,21 @@ async function adminLogin(){
     }
 
     $("m").textContent = "Checking admin permission...";
+   const { data: adminData, error: adminError } = await sb
+  .from("admins")
+  .select("user_id")
+  .eq("user_id", data.user.id)
+  .maybeSingle();
 
-    const check = await Promise.race([
-      sb.from("admins")
-        .select("user_id")
-        .eq("user_id", data.user.id),
+if (adminError) {
+  $("m").textContent = "Admin Error: " + adminError.message;
+  return;
+}
 
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("Admin check timed out. Check internet or Supabase connection.")), 10000)
-      )
-    ]);
-
-    if(check.error){
-      $("m").textContent = "Admin Check Error: " + check.error.message;
-      return;
-    }
-
-    if(!check.data || check.data.length === 0){
-      $("m").textContent = "Admin record not found.";
-      return;
-    }
-
+if (!adminData) {
+  $("m").textContent = "Admin record not found.";
+  return;
+}
     $("m").textContent = "Admin verified!";
     $("login").classList.add("hide");
     $("app").classList.remove("hide");
