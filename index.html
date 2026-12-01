@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gen Z Stationery & Gift World – Hyderabad</title>
+<style>
+:root{--p:#6c3cf0;--a:#ff5c8a;--bg:#f7f5ff;--t:#1d1b2e}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--t)}
+header{position:sticky;top:0;background:#fff;box-shadow:0 2px 10px #0001;padding:10px 14px;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:800;color:var(--p);font-size:1.05rem}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--p);color:#fff;font-weight:600}
+button.alt{background:#fff;color:var(--p);border:1px solid var(--p)}
+input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;margin:4px 0}
+#q{margin-top:8px}
+.hero{background:linear-gradient(135deg,var(--p),var(--a));color:#fff;padding:32px 16px;text-align:center}
+.hero h1{margin:0 0 8px;font-size:1.7rem}.hero p{margin:0 0 14px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px 14px}
+.chip{white-space:nowrap;background:#fff;color:var(--t);border:1px solid #ddd;border-radius:20px;padding:8px 14px}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 14px 20px;max-width:1100px;margin:auto}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px #0001;display:flex;flex-direction:column}
+.card img,.noimg{width:100%;aspect-ratio:1;object-fit:cover;background:#eee;display:flex;align-items:center;justify-content:center;font-size:2rem}
+.card div.b{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card h3{margin:0;font-size:.95rem}.card small{color:#666}.price{font-weight:800;color:var(--p)}
+.card button{margin-top:auto}
+.ov{position:fixed;inset:0;background:#0007;display:none;z-index:10;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}
+.qty button{padding:4px 10px}
+footer{background:#1d1b2e;color:#fff;text-align:center;padding:20px 14px}
+footer a{color:#fff;margin:0 8px}
+.fab{position:fixed;right:14px;bottom:14px;background:#25d366;color:#fff;border-radius:50%;width:54px;height:54px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:1.6rem;box-shadow:0 4px 12px #0004;z-index:4}
+</style></head><body>
+<header>
+ <div class="top"><span class="logo">🎁 Gen Z Stationery & Gift World</span>
+ <button onclick="openCart()">🛒 Cart (<span id="cc">0</span>)</button></div>
+ <input id="q" placeholder="Search pens, notebooks, bags…" oninput="render()">
+</header>
+<section class="hero"><h1>Style up your study & gifting ✨</h1><p>Pens • Notebooks • Bags • Art • Gifts — from Hyderabad, delivered to you</p>
+<button class="alt" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop Now</button></section>
+<div class="cats" id="cats"></div>
+<div class="grid" id="grid"></div>
+<footer><div><b>Gen Z Stationery & Gift World</b> – Hyderabad, India</div>
+<div style="margin-top:8px"><a id="waL" target="_blank">WhatsApp</a> | <a id="igL" target="_blank">Instagram</a> | <a href="admin.html">Admin</a></div></footer>
+<a class="fab" id="waF" target="_blank" aria-label="WhatsApp">💬</a>
+
+<div class="ov" id="cartOv"><div class="sheet">
+ <div class="row"><b>Your Cart</b><button class="alt" onclick="closeAll()">Close</button></div>
+ <div id="cartBody"></div>
+ <div class="row"><b>Total</b><b id="tot">₹0</b></div>
+ <button style="width:100%;margin-top:10px" onclick="openCheckout()">Proceed to Order</button>
+</div></div>
+
+<div class="ov" id="coOv"><div class="sheet">
+ <div class="row"><b>Place Order</b><button class="alt" onclick="closeAll()">Close</button></div>
+ <label>Full name<input id="cn"></label>
+ <label>Mobile number (10 digits)<input id="cp" type="tel" maxlength="10"></label>
+ <label>Delivery address in Hyderabad<textarea id="ca" rows="3"></textarea></label>
+ <label>Payment<select id="pm"><option>Cash on Delivery</option><option>UPI</option></select></label>
+ <p>Total: <b id="tot2"></b></p>
+ <button style="width:100%" id="pob" onclick="placeOrder()">Place Order</button>
+ <p id="msg" style="color:#c00"></p>
+</div></div>
+
+<div class="ov" id="doneOv"><div class="sheet" id="doneBody"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="Config.js"></script>
+<script>
+let products=[],cat="All",cart={};
+try{cart=JSON.parse(localStorage.getItem("cart")||"{}")}catch(e){}
+const $=id=>document.getElementById(id),inr=n=>"₹"+Number(n).toLocaleString("en-IN");
+$("waL").href=$("waF").href="https://wa.me/"+CFG.WA+"?text="+encodeURIComponent("Hello! I want to know about products.");
+$("igL").href=CFG.INSTA;
+function saveCart(){try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}$("cc").textContent=Object.values(cart).reduce((s,i)=>s+i.qty,0)}
+async function load(){
+ const {data,error}=await sb.from("products").select("*").eq("active",true).order("created_at",{ascending:false});
+ if(error){$("grid").innerHTML="<p>Could not load products. Check Config.js.</p>";return}
+ products=data;
+ $("cats").innerHTML=["All",...CFG.CATS].map(c=>`<button class="chip ${c==cat?"on":""}" onclick="cat='${c}';load2()">${c}</button>`).join("");
+ render();saveCart();
+}
+function load2(){ $("cats").querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",b.textContent==cat));render()}
+function render(){
+ const q=$("q").value.toLowerCase();
+ const list=products.filter(p=>(cat=="All"||p.category==cat)&&(p.name+" "+p.description).toLowerCase().includes(q));
+ $("grid").innerHTML=list.length?list.map(p=>`<div class="card">${p.image_url?`<img loading="lazy" src="${esc(p.image_url)}" alt="${esc(p.name)}">`:'<div class="noimg">🎁</div>'}
+ <div class="b"><small>${esc(p.category)}</small><h3>${esc(p.name)}</h3><small>${esc(p.description)}</small>
+ <span class="price">${inr(p.price)}</span>
+ ${p.stock>0?`<button onclick="add('${p.id}')">Add to Cart</button>`:'<button disabled style="background:#aaa">Out of stock</button>'}</div></div>`).join(""):"<p style='grid-column:1/-1;text-align:center'>No products found.</p>";
+}
+function add(id){const p=products.find(x=>x.id==id);if(!p)return;
+ cart[id]=cart[id]||{name:p.name,price:p.price,qty:0};cart[id].qty++;cart[id].price=p.price;saveCart();openCart()}
+function chg(id,d){cart[id].qty+=d;if(cart[id].qty<=0)delete cart[id];saveCart();openCart()}
+const total=()=>Object.values(cart).reduce((s,i)=>s+i.price*i.qty,0);
+function closeAll(){document.querySelectorAll(".ov").forEach(o=>o.classList.remove("show"))}
+function openCart(){closeAll();
+ const ids=Object.keys(cart);
+ $("cartBody").innerHTML=ids.length?ids.map(id=>`<div class="row"><div>${esc(cart[id].name)}<br><small>${inr(cart[id].price)}</small></div>
+ <div class="qty"><button onclick="chg('${id}',-1)">−</button> ${cart[id].qty} <button onclick="chg('${id}',1)">+</button></div></div>`).join(""):"<p>Your cart is empty.</p>";
+ $("tot").textContent=inr(total());$("cartOv").classList.add("show")}
+function openCheckout(){if(!Object.keys(cart).length)return;closeAll();$("tot2").textContent=inr(total());$("msg").textContent="";$("coOv").classList.add("show")}
+async function placeOrder(){
+ const name=$("cn").value.trim(),phone=$("cp").value.trim(),addr=$("ca").value.trim(),pm=$("pm").value;
+ if(name.length<2||!/^[6-9]\d{9}$/.test(phone)||addr.length<8){$("msg").textContent="Please enter valid name, 10-digit mobile and full address.";return}
+ const items=Object.values(cart).map(i=>({name:i.name,price:i.price,qty:i.qty})),t=total();
+ const no="GZ"+Date.now().toString().slice(-8);
+ $("pob").disabled=true;
+ const {error}=await sb.from("orders").insert({order_no:no,customer_name:name,phone,address:addr,payment_method:pm,items,total:t,status:pm=="UPI"?"Awaiting UPI payment":"New"});
+ $("pob").disabled=false;
+ if(error){$("msg").textContent="Order failed: "+error.message;return}
+ const lines=items.map(i=>`• ${i.name} x${i.qty} = ${inr(i.price*i.qty)}`).join("\n");
+ const text=`*New Order ${no}*\n${lines}\n*Total: ${inr(t)}*\nPayment: ${pm}\nName: ${name}\nPhone: ${phone}\nAddress: ${addr}`;
+ const upi=`upi://pay?pa=${encodeURIComponent(CFG.UPI_ID)}&pn=${encodeURIComponent(CFG.SHOP)}&am=${t}&cu=INR&tn=${no}`;
+ cart={};saveCart();closeAll();
+ $("doneBody").innerHTML=`<h2>✅ Order placed!</h2><p>Order No: <b>${no}</b><br>Total: <b>${inr(t)}</b></p>
+ ${pm=="UPI"?`<p>Pay now using any UPI app:</p><a href="${esc(upi)}"><button style="width:100%">Pay ${inr(t)} via UPI</button></a><p><small>UPI ID: ${esc(CFG.UPI_ID)}</small></p>`:"<p>Pay cash when your order arrives.</p>"}
+ <p>Tap below to confirm your order on WhatsApp:</p>
+ <a target="_blank" href="https://wa.me/${CFG.WA}?text=${encodeURIComponent(text)}"><button style="width:100%;background:#25d366">Confirm on WhatsApp</button></a>
+ <button class="alt" style="width:100%;margin-top:8px" onclick="closeAll()">Continue Shopping</button>`;
+ $("doneOv").classList.add("show");
+}
+load();
+</script></body></html>
+                  
