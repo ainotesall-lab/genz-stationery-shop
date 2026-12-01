@@ -76,7 +76,7 @@ $("igL").href=CFG.INSTA;
 function saveCart(){try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}$("cc").textContent=Object.values(cart).reduce((s,i)=>s+i.qty,0)}
 async function load(){
  const {data,error}=await sb.from("products").select("*").eq("active",true).order("created_at",{ascending:false});
- if(error){$("grid").innerHTML="<p>Could not load products. Check config.js.</p>";return}
+ if(error){$("grid").innerHTML="<p>Could not load products. Check Config.js.</p>";return}
  products=data;
  $("cats").innerHTML=["All",...CFG.CATS].map(c=>`<button class="chip ${c==cat?"on":""}" onclick="cat='${c}';load2()">${c}</button>`).join("");
  render();saveCart();
