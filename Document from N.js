@@ -1,0 +1,13 @@
+// ===== EDIT THESE 4 LINES ONLY =====
+window.CFG = {
+  SUPABASE_URL: "PASTE_YOUR_PROJECT_URL",
+  SUPABASE_KEY: "PASTE_YOUR_ANON_PUBLIC_KEY",
+  UPI_ID: "yourupiid@bank",
+  INSTA: "https://instagram.com/YOUR_INSTAGRAM_USERNAME",
+  // ===== no need to change below =====
+  WA: "919177337774",
+  SHOP: "Gen Z Stationery & Gift World",
+  CATS: ["Pens","Notebooks","School Bags","Art Supplies","Gift Articles","Office Supplies"]
+};
+window.sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
+window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
