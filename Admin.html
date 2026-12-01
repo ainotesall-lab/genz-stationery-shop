@@ -37,8 +37,8 @@ if(window.CFG){$("pc").innerHTML=CFG.CATS.map(c=>`<option>${c}</option>`).join("
 function cfgOk(){
  if(!window.CFG){$("m").textContent="Config.js did not load. File name must match exactly (capital C): Config.js";return false}
  if(window.CFG_ERROR){$("m").textContent=window.CFG_ERROR;return false}
- return true}
-async function init(){
+ return true} 
+ async function init(){
   try {
     if(!cfgOk()) return;
 
@@ -80,6 +80,7 @@ async function init(){
     $("m").textContent = "Error: " + e.message;
   }
 }
+
 async function adminLogin(){
   if(!cfgOk()) return;
 
@@ -96,13 +97,34 @@ async function adminLogin(){
       return;
     }
 
-    $("m").textContent = "Login successful. Checking admin...";
-    await init();
+    $("m").textContent = "Checking admin permission...";
+
+    const result = await sb.from("admins")
+      .select("user_id")
+      .eq("user_id", data.user.id);
+
+    if(result.error){
+      $("m").textContent = "Admin Check Error: " + result.error.message;
+      return;
+    }
+
+    if(!result.data || result.data.length === 0){
+      $("m").textContent = "Admin account not found.";
+      return;
+    }
+
+    $("m").textContent = "Admin verified!";
+    $("login").classList.add("hide");
+    $("app").classList.remove("hide");
+
+    loadP();
+    loadO();
 
   } catch(e) {
     $("m").textContent = "Error: " + e.message;
   }
 }
+
 async function logout(){await sb.auth.signOut();location.reload()}
 function tab(t){$("pTab").classList.toggle("hide",t!="p");$("oTab").classList.toggle("hide",t!="o");if(t=="o")loadO()}
 async function loadP(){
