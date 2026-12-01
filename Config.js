@@ -1,9 +1,9 @@
 // ===== EDIT ONLY THESE 4 VALUES (keep the quotes) =====
 window.CFG = {
   // Supabase > Project Settings > API > "Project URL"  (looks like https://abcdxyz.supabase.co)
-  SUPABASE_URL: "https://bcqclwtkqixgmxodracl.supabase.co/rest/v1/",
+  SUPABASE_URL: "https://bscpshauncufeuztvvev.supabase.co/rest/v1",
   // Supabase > Project Settings > API Keys > "Publishable key" (starts with sb_publishable_)
-  SUPABASE_KEY: "sb_publishable_j2BHdRZoaJ1xYHuOOE7osQ_AfjrVQBI",
+  SUPABASE_KEY: "sb_publishable_9T-R9c0uY-1FsfWyQ3qlSw_mSPxMLkS",
   UPI_ID: "yourupiid@bank",
   INSTA: "https://instagram.com/YOUR_INSTAGRAM_USERNAME",
   // ===== do not change below =====
