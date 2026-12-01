@@ -1,7 +1,7 @@
 // ===== EDIT ONLY THESE 4 VALUES (keep the quotes) =====
 window.CFG = {
   // Supabase > Project Settings > API > "Project URL"  (looks like https://abcdxyz.supabase.co)
-  SUPABASE_URL: "https://bcqclwtkqixgmxodracl.supabase.co/rest/v1",
+  SUPABASE_URL: "https://bcqclwtkqixgmxodracl.supabase.co",
   // Supabase > Project Settings > API Keys > "Publishable key" (starts with sb_publishable_)
   SUPABASE_KEY: "sb_publishable_j2BHdRZoaJ1xYHuOOE7osQ_AfjrVQBI",
   UPI_ID: "yourupiid@bank",
