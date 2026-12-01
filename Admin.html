@@ -12,7 +12,7 @@ input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid #ccc
 </style></head><body>
 <h2>🔐 Admin Dashboard</h2>
 <div id="login" class="box"><input id="em" type="email" placeholder="Admin email"><input id="pw" type="password" placeholder="Password">
-<button onclick="login()">Login</button> <span id="m"></span></div>
+<button onclick="adminlogin()">Login</button> <span id="m"></span></div>
 <div id="app" class="hide">
  <div class="tabs"><button onclick="tab('p')">Products</button><button onclick="tab('o')">Orders</button><button class="g" onclick="logout()">Logout</button><a href="index.html"><button class="g">View Shop</button></a></div>
  <div id="pTab">
@@ -46,7 +46,7 @@ async function init(){
  if(!data||!data.length){$("m").textContent="This account is not an admin.";await sb.auth.signOut();return}
  $("login").classList.add("hide");$("app").classList.remove("hide");loadP();loadO();
 }
-async function login(){
+async function adminlogin(){
  if(!cfgOk())return;
  const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
  if(error){$("m").textContent=error.message;return}$("m").textContent="";init();
