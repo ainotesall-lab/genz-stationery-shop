@@ -40,6 +40,11 @@ footer a{color:#fff;margin:0 8px}
 .wlimg{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#eee;flex:none}
 .wlAct{display:flex;flex-direction:column;gap:6px}
 .wlAct button{padding:6px 10px;font-size:.85rem}
+/* ===== INVENTORY (added) ===== */
+.stk{font-size:.78rem;font-weight:700;border-radius:8px;padding:3px 8px;align-self:flex-start}
+.stk.ok{background:#e6f9ee;color:#12803c}
+.stk.low{background:#fff4d6;color:#a15c00}
+.stk.out{background:#fde7e7;color:#c00}
 </style></head><body>
 <header>
  <div class="top"><span class="logo">🎁 NIHANSHI'S Gen Z Stationery, Gifts & INTERNET CAFE </span>
@@ -101,11 +106,13 @@ function render(){
  $("grid").innerHTML=list.length?list.map(p=>`<div class="card"><button class="heart ${wl[String(p.id)]?"on":""}" data-wl="${p.id}" onclick="toggleWL('${p.id}')" aria-label="Wishlist">${wl[String(p.id)]?"❤️":"🤍"}</button>${p.image_url?`<img loading="lazy" src="${esc(p.image_url)}" alt="${esc(p.name)}">`:'<div class="noimg">🎁</div>'}
  <div class="b"><small>${esc(p.category)}</small><h3>${esc(p.name)}</h3><small>${esc(p.description)}</small>
  <span class="price">${inr(p.price)}</span>
+ ${stockBadge(p)}
  ${p.stock>0?`<button onclick="add('${p.id}')">Add to Cart</button>`:'<button disabled style="background:#aaa">Out of stock</button>'}</div></div>`).join(""):"<p style='grid-column:1/-1;text-align:center'>No products found.</p>";
 }
 function add(id){const p=products.find(x=>x.id==id);if(!p)return;
+ if((cart[id]?cart[id].qty:0)>=(Number(p.stock)||0)){alert("Sorry, only "+(Number(p.stock)||0)+" in stock.");return}
  cart[id]=cart[id]||{name:p.name,price:p.price,qty:0};cart[id].qty++;cart[id].price=p.price;saveCart();openCart()}
-function chg(id,d){cart[id].qty+=d;if(cart[id].qty<=0)delete cart[id];saveCart();openCart()}
+function chg(id,d){const p=products.find(x=>x.id==id);if(d>0&&p&&cart[id].qty>=(Number(p.stock)||0)){alert("Sorry, only "+(Number(p.stock)||0)+" in stock.");return}cart[id].qty+=d;if(cart[id].qty<=0)delete cart[id];saveCart();openCart()}
 const total=()=>Object.values(cart).reduce((s,i)=>s+i.price*i.qty,0);
 function closeAll(){document.querySelectorAll(".ov").forEach(o=>o.classList.remove("show"))}
 function openCart(){closeAll();
@@ -117,18 +124,61 @@ function openCheckout(){if(!Object.keys(cart).length)return;closeAll();$("tot2")
 async function placeOrder(){
  const name=$("cn").value.trim(),phone=$("cp").value.trim(),addr=$("ca").value.trim(),pm=$("pm").value;
  if(name.length<2||!/^[6-9]\d{9}$/.test(phone)||addr.length<8){$("msg").textContent="Please enter valid name, 10-digit mobile and full address.";return}
- const items=Object.values(cart).map(i=>({name:i.name,price:i.price,qty:i.qty})),t=total();
+ const items=Object.entries(cart).map(([id,i])=>({id,name:i.name,price:i.price,qty:i.qty})),t=total();
  const no="GZ"+Date.now().toString().slice(-8);
  $("pob").disabled=true;
  const {error}=await sb.from("orders").insert({order_no:no,customer_name:name,phone,address:addr,payment_method:pm,items,total:t,status:pm=="UPI"?"Awaiting UPI payment":"New"});
  $("pob").disabled=false;
- if(error){$("msg").textContent="Order failed: "+error.message;return}
+ if(error){$("msg").textContent="Order failed: "+error.message;load();return}
  const lines=items.map(i=>`• ${i.name} x${i.qty} = ${inr(i.price*i.qty)}`).join("\n");
  const text=`*New Order ${no}*\n${lines}\n*Total: ${inr(t)}*\nPayment: ${pm}\nName: ${name}\nPhone: ${phone}\nAddress: ${addr}`;
  const upi=`upi://pay?pa=${encodeURIComponent(CFG.UPI_ID)}&pn=${encodeURIComponent(CFG.SHOP)}&am=${t}&cu=INR&tn=${no}`;
- cart={};saveCart();closeAll();
+ cart={};saveCart();closeAll();load();
  $("doneBody").innerHTML=`<h2>✅ Order placed!</h2><p>Order No: <b>${no}</b><br>Total: <b>${inr(t)}</b></p>
  ${pm=="UPI"?`<p>Pay now using any UPI app:</p><a href="${esc(upi)}"><button style="width:100%">Pay ${inr(t)} via UPI</button></a><p><small>UPI ID: ${esc(CFG.UPI_ID)}</small></p>`:"<p>Pay cash when your order arrives.</p>"}
+ <p>Tap below to confirm your order on WhatsApp:</p>
+ <a target="_blank" href="https://wa.me/${CFG.WA}?text=${encodeURIComponent(text)}"><button style="width:100%;background:#25d366">Confirm on WhatsApp</button></a>
+ <button class="alt" style="width:100%;margin-top:8px" onclick="closeAll()">Continue Shopping</button>`;
+ $("doneOv").classList.add("show");
+}
+/* ===== WISHLIST (added) ===== */
+let wl={};
+try{wl=JSON.parse(localStorage.getItem("wishlist")||"{}")||{}}catch(e){wl={}}
+const wlEsc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function wlCount(){$("wc").textContent=Object.keys(wl).length}
+function wlSave(){try{localStorage.setItem("wishlist",JSON.stringify(wl))}catch(e){}wlCount()}
+function wlHearts(id){
+ document.querySelectorAll('.heart[data-wl="'+id+'"]').forEach(b=>{
+  const on=!!wl[id];b.classList.toggle("on",on);b.textContent=on?"❤️":"🤍"})}
+function toggleWL(id){
+ id=String(id);
+ if(wl[id])delete wl[id];else wl[id]=1;
+ wlSave();wlHearts(id);
+ if($("wlOv").classList.contains("show"))openWL()}
+function openWL(){
+ closeAll();
+ if(products.length){
+  Object.keys(wl).forEach(id=>{if(!products.some(p=>String(p.id)===id))delete wl[id]});
+  wlSave()}
+ const list=products.filter(p=>wl[String(p.id)]);
+ let html;
+ if(!products.length&&Object.keys(wl).length)html="<p>Loading your wishlist…</p>";
+ else if(!list.length)html="<p>Your wishlist is empty. Tap 🤍 on any product to save it.</p>";
+ else html=list.map(p=>`<div class="row">
+  ${p.image_url?`<img class="wlimg" src="${wlEsc(p.image_url)}" alt="">`:'<div class="wlimg" style="display:flex;align-items:center;justify-content:center">🎁</div>'}
+  <div style="flex:1">${wlEsc(p.name)}<br><small>${wlEsc(p.category)}</small><br><span class="price">${inr(p.price)}</span></div>
+  <div class="wlAct">
+   ${p.stock>0?`<button onclick="add('${p.id}')">Add to Cart</button>`:'<button disabled style="background:#aaa">Out of stock</button>'}
+   <button class="alt" onclick="toggleWL('${p.id}')">Remove</button>
+  </div></div>`).join("");
+ $("wlBody").innerHTML=html;
+ $("wlOv").classList.add("show")}
+/* ===== INVENTORY (added) ===== */
+function stockBadge(p){const s=Number(p.stock)||0;
+ return s<=0?'<span class="stk out">Out of Stock</span>':s<=5?`<span class="stk low">⚠️ Low Stock – only ${s} left</span>`:`<span class="stk ok">In Stock: ${s}</span>`}
+wlCount();
+load();
+</script></body></html>100%">Pay ${inr(t)} via UPI</button></a><p><small>UPI ID: ${esc(CFG.UPI_ID)}</small></p>`:"<p>Pay cash when your order arrives.</p>"}
  <p>Tap below to confirm your order on WhatsApp:</p>
  <a target="_blank" href="https://wa.me/${CFG.WA}?text=${encodeURIComponent(text)}"><button style="width:100%;background:#25d366">Confirm on WhatsApp</button></a>
  <button class="alt" style="width:100%;margin-top:8px" onclick="closeAll()">Continue Shopping</button>`;
