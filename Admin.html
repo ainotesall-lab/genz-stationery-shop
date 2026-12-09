@@ -9,6 +9,17 @@ input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid #ccc
 .tabs{display:flex;gap:8px;margin:10px 0}.pr{display:flex;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:8px 0}
 .pr img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#eee}.pr .i{flex:1}
 .hide{display:none}small{color:#666}#m{color:#c00}
+/* ===== INVENTORY (added) ===== */
+.pr .i{min-width:0}
+.stk{display:inline-block;font-size:.75rem;font-weight:700;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.stk.ok{background:#e6f9ee;color:#12803c}
+.stk.low{background:#fff4d6;color:#a15c00}
+.stk.out{background:#fde7e7;color:#c00}
+.sc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.sc input{width:64px;margin:0;padding:7px;text-align:center}
+.sc button{padding:7px 10px;font-size:.85rem}
+.al{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #eee;padding:8px 0}
+.cnt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 </style></head><body>
 <h2>🔐 Admin Dashboard</h2>
 <div id="login" class="box"><input id="em" type="email" placeholder="Admin email"><input id="pw" type="password" placeholder="Password">
@@ -16,6 +27,7 @@ input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid #ccc
 <div id="app" class="hide">
  <div class="tabs"><button onclick="tab('p')">Products</button><button onclick="tab('o')">Orders</button><button class="g" onclick="logout()">Logout</button><a href="index.html"><button class="g">View Shop</button></a></div>
  <div id="pTab">
+  <div class="box" id="stockBox"><b>📦 Inventory Alerts</b><div id="stockAlerts">Loading…</div></div>
   <div class="box"><b id="ft">Add Product</b>
    <input id="pn" placeholder="Product name"><input id="pp" type="number" min="0" placeholder="Price (₹)">
    <select id="pc"></select><input id="ps" type="number" min="0" placeholder="Stock quantity" value="100">
@@ -128,9 +140,9 @@ async function logout(){await sb.auth.signOut();location.reload()}
 function tab(t){$("pTab").classList.toggle("hide",t!="p");$("oTab").classList.toggle("hide",t!="o");if(t=="o")loadO()}
 async function loadP(){
  const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});
- if(error){$("plist").textContent=error.message;return}prods=data;
+ if(error){$("plist").textContent=error.message;return}prods=data;renderAlerts();
  $("plist").innerHTML=data.length?data.map(p=>`<div class="pr">${p.image_url?`<img src="${esc(p.image_url)}">`:'<img>'}
- <div class="i"><b>${esc(p.name)}</b><br><small>${esc(p.category)} • ${inr(p.price)} • stock ${p.stock} ${p.active?"":"• HIDDEN"}</small></div>
+ <div class="i"><b>${esc(p.name)}</b><br><small>${esc(p.category)} • ${inr(p.price)} ${p.active?"":"• HIDDEN"}</small><br>${stockBadge(p)}${stockCtl(p.id,"sq")}</div>
  <button onclick="editP('${p.id}')">Edit</button> <button class="r" onclick="delP('${p.id}')">Delete</button></div>`).join(""):"No products yet.";
 }
 function editP(id){const p=prods.find(x=>x.id==id);editId=id;editImg=p.image_url||"";
@@ -166,5 +178,34 @@ async function loadO(){
 }
 async function setSt(id,s){const {error}=await sb.from("orders").update({status:s}).eq("id",id);if(error)alert(error.message)}
 async function delO(id){if(!confirm("Delete this order?"))return;await sb.from("orders").delete().eq("id",id);loadO()}
+/* ===== INVENTORY (added) ===== */
+function stockBadge(p){const s=Number(p.stock)||0;
+ return s<=0?'<span class="stk out">Out of Stock</span>':s<=5?`<span class="stk low">⚠️ Low Stock: ${s}</span>`:`<span class="stk ok">In Stock: ${s}</span>`}
+function stockCtl(id,pre){const i=pre+"-"+id;
+ return `<div class="sc"><input id="${i}" type="number" min="1" value="1" inputmode="numeric"><button onclick="adjStock('${id}',1,'${i}')">＋ Add</button><button class="r" onclick="adjStock('${id}',-1,'${i}')">− Reduce</button></div>`}
+async function adjStock(id,sign,inpId){
+ const n=parseInt($(inpId).value);
+ if(!n||n<=0){alert("Enter a quantity greater than 0");return}
+ for(let t=0;t<3;t++){
+  const g=await sb.from("products").select("stock").eq("id",id).single();
+  if(g.error){alert(g.error.message);return}
+  const cur=Number(g.data.stock)||0,nw=cur+sign*n;
+  if(nw<0){alert("Cannot reduce below 0. Current stock: "+cur);return}
+  let q=sb.from("products").update({stock:nw},{count:"exact"}).eq("id",id);
+  q=g.data.stock===null?q.is("stock",null):q.eq("stock",g.data.stock);
+  const u=await q;
+  if(u.error){alert(u.error.message);return}
+  if(u.count!==0){loadP();return}
+ }
+ alert("Stock changed while updating. Please try again.");loadP()}
+function renderAlerts(){
+ const act=prods.filter(p=>p.active),
+  out=act.filter(p=>(Number(p.stock)||0)<=0),
+  low=act.filter(p=>{const s=Number(p.stock)||0;return s>0&&s<=5}),
+  row=p=>`<div class="al"><div><b>${esc(p.name)}</b><br>${stockBadge(p)}</div>${stockCtl(p.id,"aq")}</div>`;
+ $("stockAlerts").innerHTML=`<div class="cnt"><span class="stk out">❌ Out of Stock: ${out.length}</span><span class="stk low">⚠️ Low Stock: ${low.length}</span></div>`
+  +(out.length?`<b>❌ Out of Stock</b>${out.map(row).join("")}`:"")
+  +(low.length?`<b>⚠️ Low Stock (5 or less)</b>${low.map(row).join("")}`:"")
+  +(!out.length&&!low.length?"<small>All shown products have enough stock ✅</small>":"")}
 init();
 </script></body></html>
