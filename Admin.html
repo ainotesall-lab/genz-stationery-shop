@@ -1,24 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin – Gen Z Stationery</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin – Gen Z Stationery</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:#f4f2ff;color:#1d1b2e;padding:12px;max-width:900px;margin:auto}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f4f2ff;color:#1d1b2e;padding:12px;max-width:900px;margin:auto}
 button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 13px;background:#6c3cf0;color:#fff;font-weight:600}
-button.r{background:#d33}
-button.g{background:#fff;color:#6c3cf0;border:1px solid #6c3cf0}
+button.r{background:#d33}button.g{background:#fff;color:#6c3cf0;border:1px solid #6c3cf0}
 input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;margin:4px 0}
 .box{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0001}
-.tabs{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
-.pr{display:flex;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:8px 0}
-.pr img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#eee}
-.pr .i{flex:1;min-width:0}
-.hide{display:none}
-small{color:#666}
-#m{color:#c00}
+.tabs{display:flex;gap:8px;margin:10px 0}.pr{display:flex;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:8px 0}
+.pr img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#eee}.pr .i{flex:1}
+.hide{display:none}small{color:#666}#m{color:#c00}
+/* ===== INVENTORY (added) ===== */
+.pr .i{min-width:0}
 .stk{display:inline-block;font-size:.75rem;font-weight:700;border-radius:8px;padding:3px 8px;white-space:nowrap}
 .stk.ok{background:#e6f9ee;color:#12803c}
 .stk.low{background:#fff4d6;color:#a15c00}
@@ -28,255 +20,172 @@ small{color:#666}
 .sc button{padding:7px 10px;font-size:.85rem}
 .al{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #eee;padding:8px 0}
 .cnt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-</style>
-</head>
-<body>
+</style></head><body>
 <h2>🔐 Admin Dashboard</h2>
-
-<div id="login" class="box">
-  <input id="em" type="email" placeholder="Admin email">
-  <input id="pw" type="password" placeholder="Password">
-  <button onclick="adminLogin()">Login</button>
-  <span id="m"></span>
-</div>
-
+<div id="login" class="box"><input id="em" type="email" placeholder="Admin email"><input id="pw" type="password" placeholder="Password">
+<button onclick="alert('Login button working'); adminLogin()">Login</button> <span id="m"></span></div>
 <div id="app" class="hide">
-  <div class="tabs">
-    <button onclick="tab('p')">Products</button>
-    <button onclick="tab('o')">Orders</button>
-    <button class="g" onclick="logout()">Logout</button>
-    <a href="index.html"><button class="g">View Shop</button></a>
+ <div class="tabs"><button onclick="tab('p')">Products</button><button onclick="tab('o')">Orders</button><button class="g" onclick="logout()">Logout</button><a href="index.html"><button class="g">View Shop</button></a></div>
+ <div id="pTab">
+  <div class="box" id="stockBox"><b>📦 Inventory Alerts</b><div id="stockAlerts">Loading…</div></div>
+  <div class="box"><b id="ft">Add Product</b>
+   <input id="pn" placeholder="Product name"><input id="pp" type="number" min="0" placeholder="Price (₹)">
+   <select id="pc"></select><input id="ps" type="number" min="0" placeholder="Stock quantity" value="100">
+   <textarea id="pd" rows="2" placeholder="Description"></textarea>
+   <label>Product image<input id="pf" type="file" accept="image/*"></label>
+   <label><input id="pa" type="checkbox" checked style="width:auto"> Show on shop</label>
+   <button onclick="saveP()">Save Product</button> <button class="g" onclick="resetF()">Clear</button> <span id="pm"></span>
   </div>
-
-  <div id="pTab">
-    <div class="box" id="stockBox"><b>📦 Inventory Alerts</b><div id="stockAlerts">Loading…</div></div>
-    <div class="box">
-      <b id="ft">Add Product</b>
-      <input id="pn" placeholder="Product name">
-      <input id="pp" type="number" min="0" placeholder="Price (₹)">
-      <select id="pc"></select>
-      <input id="ps" type="number" min="0" placeholder="Stock quantity" value="100">
-      <textarea id="pd" rows="2" placeholder="Description"></textarea>
-      <label>Product image<input id="pf" type="file" accept="image/*"></label>
-      <label><input id="pa" type="checkbox" checked style="width:auto"> Show on shop</label>
-      <button onclick="saveP()">Save Product</button>
-      <button class="g" onclick="resetF()">Clear</button>
-      <span id="pm"></span>
-    </div>
-    <div class="box" id="plist"></div>
-  </div>
-
-  <div id="oTab" class="hide"><div id="olist"></div></div>
+  <div class="box" id="plist"></div>
+ </div>
+ <div id="oTab" class="hide"><div id="olist"></div></div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="Config.js"></script>
 <script>
-const $=id=>document.getElementById(id), inr=n=>"₹"+Number(n).toLocaleString("en-IN");
-let editId=null, editImg="", prods=[];
-
-if(window.CFG){ $("pc").innerHTML=CFG.CATS.map(c=>`<option>${c}</option>`).join("") }
-
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-
+const $=id=>document.getElementById(id),inr=n=>"₹"+Number(n).toLocaleString("en-IN");
+let editId=null,editImg="",prods=[];
+if(window.CFG){$("pc").innerHTML=CFG.CATS.map(c=>`<option>${c}</option>`).join("")}
 function cfgOk(){
-  if(!window.CFG){ $("m").textContent="Config.js did not load. File name must match exactly (capital C): Config.js"; return false }
-  if(window.CFG_ERROR){ $("m").textContent=window.CFG_ERROR; return false }
-  return true
-}
+ if(!window.CFG){$("m").textContent="Config.js did not load. File name must match exactly (capital C): Config.js";return false}
+ if(window.CFG_ERROR){$("m").textContent=window.CFG_ERROR;return false}
+ return true} 
+ async function init(){
+  try {
+    if(!cfgOk()) return;
 
-async function init(){
-  if(!cfgOk()) return;
-  try{
-    const {data,error}=await sb.auth.getSession();
-    if(error){ $("m").textContent="Session Error: "+error.message; return }
-    if(!data.session){ $("m").textContent="Not logged in. Please login."; return }
-    await verifyAdminAndShow(data.session.user.id);
-  }catch(e){ $("m").textContent="Error: "+e.message }
-}
+    const {data, error} = await sb.auth.getSession();
 
-async function verifyAdminAndShow(uid){
-  const {data,error}=await sb.from("admins").select("user_id").eq("user_id",uid).maybeSingle();
-  if(error){ $("m").textContent="Admin Check Error: "+error.message; return }
-  if(!data){ $("m").textContent="This account is not an admin."; await sb.auth.signOut(); return }
-  $("m").textContent="Admin verified!";
-  $("login").classList.add("hide");
-  $("app").classList.remove("hide");
-  loadP(); loadO();
+    if(error){
+      $("m").textContent = "Session Error: " + error.message;
+      return;
+    }
+
+    if(!data.session){
+      $("m").textContent = "Session not found. Please login again.";
+      return;
+    }
+
+    const result = await sb.from("admins")
+      .select("user_id")
+      .eq("user_id", data.session.user.id);
+
+    if(result.error){
+      $("m").textContent = "Admin Check Error: " + result.error.message;
+      return;
+    }
+
+    if(!result.data || !result.data.length){
+      $("m").textContent = "This account is not an admin.";
+      await sb.auth.signOut();
+      return;
+    }
+
+    $("m").textContent = "Admin verified!";
+    $("login").classList.add("hide");
+    $("app").classList.remove("hide");
+
+    loadP();
+    loadO();
+
+  } catch(e) {
+    $("m").textContent = "Error: " + e.message;
+  }
 }
 
 async function adminLogin(){
   if(!cfgOk()) return;
-  $("m").textContent="Checking login...";
-  try{
-    const {data,error}=await sb.auth.signInWithPassword({
-      email:$("em").value.trim(),
-      password:$("pw").value
+
+  $("m").textContent = "Checking login...";
+
+  try {
+    const {data, error} = await sb.auth.signInWithPassword({
+      email: $("em").value.trim(),
+      password: $("pw").value
     });
-    if(error){ $("m").textContent="Login Error: "+error.message; return }
-    $("m").textContent="Checking admin permission...";
-    await verifyAdminAndShow(data.user.id);
-  }catch(e){ $("m").textContent="Error: "+e.message }
+
+    if(error){
+      $("m").textContent = "Login Error: " + error.message;
+      return;
+    }
+
+    $("m").textContent = "Checking admin permission...";
+   const { data: adminData, error: adminError } = await sb
+  .from("admins")
+  .select("user_id")
+  .eq("user_id", data.user.id)
+  .maybeSingle();
+
+if (adminError) {
+  $("m").textContent = "Admin Error: " + adminError.message;
+  return;
 }
 
-async function logout(){ await sb.auth.signOut(); location.reload() }
+if (!adminData) {
+  $("m").textContent = "Admin record not found.";
+  return;
+}
+    $("m").textContent = "Admin verified!";
+    $("login").classList.add("hide");
+    $("app").classList.remove("hide");
+    loadP();
+    loadO();
 
-function tab(t){
-  $("pTab").classList.toggle("hide",t!="p");
-  $("oTab").classList.toggle("hide",t!="o");
-  if(t=="o") loadO();
+  } catch(e) {
+    $("m").textContent = "Error: " + e.message;
+  }
 }
 
+async function logout(){await sb.auth.signOut();location.reload()}
+function tab(t){$("pTab").classList.toggle("hide",t!="p");$("oTab").classList.toggle("hide",t!="o");if(t=="o")loadO()}
 async function loadP(){
-  const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});
-  if(error){ $("plist").textContent=error.message; return }
-  prods=data; renderAlerts();
-  $("plist").innerHTML=data.length
-    ? data.map(p=>`<div class="pr">
-        ${p.image_url?`<img src="${esc(p.image_url)}">`:'<img>'}
-        <div class="i">
-          <b>${esc(p.name)}</b><br>
-          <small>${esc(p.category)} • ${inr(p.price)} ${p.active?"":"• HIDDEN"}</small><br>
-          ${stockBadge(p)}${stockCtl(p.id,"sq")}
-        </div>
-        <button onclick="editP('${p.id}')">Edit</button>
-        <button class="r" onclick="delP('${p.id}')">Delete</button>
-      </div>`).join("")
-    : "No products yet.";
+ const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});
+ if(error){$("plist").textContent=error.message;return}prods=data;renderAlerts();
+ $("plist").innerHTML=data.length?data.map(p=>`<div class="pr">${p.image_url?`<img src="${esc(p.image_url)}">`:'<img>'}
+ <div class="i"><b>${esc(p.name)}</b><br><small>${esc(p.category)} • ${inr(p.price)} ${p.active?"":"• HIDDEN"}</small><br>${stockBadge(p)}${stockCtl(p.id,"sq")}</div>
+ <button onclick="editP('${p.id}')">Edit</button> <button class="r" onclick="delP('${p.id}')">Delete</button></div>`).join(""):"No products yet.";
 }
-
-function editP(id){
-  const p=prods.find(x=>x.id==id); editId=id; editImg=p.image_url||"";
-  $("pn").value=p.name; $("pp").value=p.price; $("pc").value=p.category;
-  $("ps").value=p.stock; $("pd").value=p.description; $("pa").checked=p.active;
-  $("ft").textContent="Edit Product (pick a new image only if you want to change it)";
-  scrollTo(0,0);
-}
-
-function resetF(){
-  editId=null; editImg="";
-  ["pn","pp","pd"].forEach(i=>$(i).value="");
-  $("ps").value=100; $("pf").value=""; $("pa").checked=true;
-  $("ft").textContent="Add Product";
-}
-
+function editP(id){const p=prods.find(x=>x.id==id);editId=id;editImg=p.image_url||"";
+ $("pn").value=p.name;$("pp").value=p.price;$("pc").value=p.category;$("ps").value=p.stock;$("pd").value=p.description;$("pa").checked=p.active;
+ $("ft").textContent="Edit Product (pick a new image only if you want to change it)";scrollTo(0,0)}
+function resetF(){editId=null;editImg="";["pn","pp","pd"].forEach(i=>$(i).value="");$("ps").value=100;$("pf").value="";$("pa").checked=true;$("ft").textContent="Add Product"}
 async function saveP(){
-  const name=$("pn").value.trim(), price=parseFloat($("pp").value);
-  if(!name||isNaN(price)||price<0){ $("pm").textContent="Enter name and price"; return }
-  $("pm").textContent="Saving…";
-  let url=editImg; const f=$("pf").files[0];
-  if(f){
-    const path=Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9.]/g,"_");
-    const up=await sb.storage.from("product-images").upload(path,f);
-    if(up.error){ $("pm").textContent="Image upload failed: "+up.error.message; return }
-    url=sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;
-  }
-  const row={
-    name, price,
-    category:$("pc").value,
-    stock:parseInt($("ps").value)||0,
-    description:$("pd").value.trim(),
-    image_url:url,
-    active:$("pa").checked
-  };
-  const r = editId
-    ? await sb.from("products").update(row).eq("id",editId)
-    : await sb.from("products").insert(row);
-  if(r.error){ $("pm").textContent=r.error.message; return }
-  $("pm").textContent="Saved ✅"; resetF(); loadP();
+ const name=$("pn").value.trim(),price=parseFloat($("pp").value);
+ if(!name||isNaN(price)||price<0){$("pm").textContent="Enter name and price";return}
+ $("pm").textContent="Saving…";let url=editImg;const f=$("pf").files[0];
+ if(f){const path=Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9.]/g,"_");
+  const up=await sb.storage.from("product-images").upload(path,f);
+  if(up.error){$("pm").textContent="Image upload failed: "+up.error.message;return}
+  url=sb.storage.from("product-images").getPublicUrl(path).data.publicUrl}
+ const row={name,price,category:$("pc").value,stock:parseInt($("ps").value)||0,description:$("pd").value.trim(),image_url:url,active:$("pa").checked};
+ const r=editId?await sb.from("products").update(row).eq("id",editId):await sb.from("products").insert(row);
+ if(r.error){$("pm").textContent=r.error.message;return}
+ $("pm").textContent="Saved ✅";resetF();loadP();
 }
-
-async function delP(id){
-  if(!confirm("Delete this product?")) return;
-  const {error}=await sb.from("products").delete().eq("id",id);
-  if(error) alert(error.message);
-  loadP();
-}
-
+async function delP(id){if(!confirm("Delete this product?"))return;
+ const {error}=await sb.from("products").delete().eq("id",id);if(error)alert(error.message);loadP()}
 const ST=["New","Awaiting UPI payment","Confirmed","Paid","Packed","Delivered","Cancelled"];
-
 async function loadO(){
-  const {data,error}=await sb.from("orders").select("*").order("created_at",{ascending:false});
-  if(error){ $("olist").textContent=error.message; return }
-  $("olist").innerHTML=data.length
-    ? data.map(o=>`<div class="box">
-        <b>${esc(o.order_no)}</b> • ${new Date(o.created_at).toLocaleString("en-IN")}<br>
-        ${esc(o.customer_name)} • <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br>
-        <small>${esc(o.address)}</small>
-        <ul>${o.items.map(i=>`<li>${esc(i.name)} x${i.qty} (${inr(i.price*i.qty)})</li>`).join("")}</ul>
-        <b>${inr(o.total)}</b> • ${esc(o.payment_method)}
-        <select onchange="setSt('${o.id}',this.value)">
-          ${ST.map(s=>`<option ${s==o.status?"selected":""}>${s}</option>`).join("")}
-        </select>
-        <a target="_blank" href="https://wa.me/91${esc(o.phone)}?text=${encodeURIComponent("Hello "+o.customer_name+", your order "+o.order_no+" status: "+o.status+". – "+CFG.SHOP)}">
-          <button class="g">WhatsApp customer</button>
-        </a>
-        <button class="r" onclick="delO('${o.id}')">Delete</button>
-      </div>`).join("")
-    : "<div class='box'>No orders yet.</div>";
+ const {data,error}=await sb.from("orders").select("*").order("created_at",{ascending:false});
+ if(error){$("olist").textContent=error.message;return}
+ $("olist").innerHTML=data.length?data.map(o=>`<div class="box"><b>${esc(o.order_no)}</b> • ${new Date(o.created_at).toLocaleString("en-IN")}<br>
+ ${esc(o.customer_name)} • <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br><small>${esc(o.address)}</small>
+ <ul>${o.items.map(i=>`<li>${esc(i.name)} x${i.qty} (${inr(i.price*i.qty)})</li>`).join("")}</ul>
+ <b>${inr(o.total)}</b> • ${esc(o.payment_method)}
+ <select onchange="setSt('${o.id}',this.value)">${ST.map(s=>`<option ${s==o.status?"selected":""}>${s}</option>`).join("")}</select>
+ <a target="_blank" href="https://wa.me/91${esc(o.phone)}?text=${encodeURIComponent("Hello "+o.customer_name+", your order "+o.order_no+" status: "+o.status+". – "+CFG.SHOP)}"><button class="g">WhatsApp customer</button></a>
+ <button class="r" onclick="delO('${o.id}')">Delete</button></div>`).join(""):"<div class='box'>No orders yet.</div>";
 }
-
-async function setSt(id,s){
-  const {error}=await sb.from("orders").update({status:s}).eq("id",id);
-  if(error) alert(error.message);
-}
-
-async function delO(id){
-  if(!confirm("Delete this order?")) return;
-  await sb.from("orders").delete().eq("id",id);
-  loadO();
-}
-
-/* ===== INVENTORY ===== */
-function stockBadge(p){
-  const s=Number(p.stock)||0;
-  return s<=0 ? '<span class="stk out">Out of Stock</span>'
-       : s<=5 ? `<span class="stk low">⚠️ Low Stock: ${s}</span>`
-       : `<span class="stk ok">In Stock: ${s}</span>`;
-}
-
-function stockCtl(id,pre){
-  const i=pre+"-"+id;
-  return `<div class="sc">
-    <input id="${i}" type="number" min="1" value="1" inputmode="numeric">
-    <button onclick="adjStock('${id}',1,'${i}')">＋ Add</button>
-    <button class="r" onclick="adjStock('${id}',-1,'${i}')">− Reduce</button>
-  </div>`;
-}
-
+async function setSt(id,s){const {error}=await sb.from("orders").update({status:s}).eq("id",id);if(error)alert(error.message)}
+async function delO(id){if(!confirm("Delete this order?"))return;await sb.from("orders").delete().eq("id",id);loadO()}
+/* ===== INVENTORY (added) ===== */
+function stockBadge(p){const s=Number(p.stock)||0;
+ return s<=0?'<span class="stk out">Out of Stock</span>':s<=5?`<span class="stk low">⚠️ Low Stock: ${s}</span>`:`<span class="stk ok">In Stock: ${s}</span>`}
+function stockCtl(id,pre){const i=pre+"-"+id;
+ return `<div class="sc"><input id="${i}" type="number" min="1" value="1" inputmode="numeric"><button onclick="adjStock('${id}',1,'${i}')">＋ Add</button><button class="r" onclick="adjStock('${id}',-1,'${i}')">− Reduce</button></div>`}
 async function adjStock(id,sign,inpId){
-  const n=parseInt($(inpId).value);
-  if(!n||n<=0){ alert("Enter a quantity greater than 0"); return }
-  for(let t=0;t<3;t++){
-    const g=await sb.from("products").select("stock").eq("id",id).single();
-    if(g.error){ alert(g.error.message); return }
-    const cur=Number(g.data.stock)||0, nw=cur+sign*n;
-    if(nw<0){ alert("Cannot reduce below 0. Current stock: "+cur); return }
-    let q=sb.from("products").update({stock:nw},{count:"exact"}).eq("id",id);
-    q = g.data.stock===null ? q.is("stock",null) : q.eq("stock",g.data.stock);
-    const u=await q;
-    if(u.error){ alert(u.error.message); return }
-    if(u.count!==0){ loadP(); return }
-  }
-  alert("Stock changed while updating. Please try again."); loadP();
-}
-
-function renderAlerts(){
-  const act=prods.filter(p=>p.active),
-    out=act.filter(p=>(Number(p.stock)||0)<=0),
-    low=act.filter(p=>{const s=Number(p.stock)||0; return s>0&&s<=5}),
-    row=p=>`<div class="al"><div><b>${esc(p.name)}</b><br>${stockBadge(p)}</div>${stockCtl(p.id,"aq")}</div>`;
-  $("stockAlerts").innerHTML=
-    `<div class="cnt"><span class="stk out">❌ Out of Stock: ${out.length}</span><span class="stk low">⚠️ Low Stock: ${low.length}</span></div>`
-    + (out.length?`<b>❌ Out of Stock</b>${out.map(row).join("")}`:"")
-    + (low.length?`<b>⚠️ Low Stock (5 or less)</b>${low.map(row).join("")}`:"")
-    + (!out.length&&!low.length?"<small>All shown products have enough stock ✅</small>":"");
-}
-
-init();
-</script>
-</body>
-</html>an 0");return}
+ const n=parseInt($(inpId).value);
+ if(!n||n<=0){alert("Enter a quantity greater than 0");return}
  for(let t=0;t<3;t++){
   const g=await sb.from("products").select("stock").eq("id",id).single();
   if(g.error){alert(g.error.message);return}
@@ -299,4 +208,4 @@ function renderAlerts(){
   +(low.length?`<b>⚠️ Low Stock (5 or less)</b>${low.map(row).join("")}`:"")
   +(!out.length&&!low.length?"<small>All shown products have enough stock ✅</small>":"")}
 init();
-</script></body></html>
+</script></body></html> 
