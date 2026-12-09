@@ -49,14 +49,15 @@ footer a{color:#fff;margin:0 8px}
 .stk.ok{background:#e6f9ee;color:#12803c}
 .stk.low{background:#fff4d6;color:#a15c00}
 .stk.out{background:#fde7e7;color:#c00}
+.loading{grid-column:1/-1;text-align:center;padding:30px;color:#666}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
     <span class="logo">🎁 NIHANSHI'S Gen Z Stationery, Gifts & INTERNET CAFE </span>
-    <button class="alt wlBtn" onclick="openWL()" aria-label="Wishlist">❤️ <span id="wc">0</span></button>
-    <button onclick="openCart()">🛒 Cart (<span id="cc">0</span>)</button>
+    <button type="button" class="alt wlBtn" onclick="openWL()" aria-label="Wishlist">❤️ <span id="wc">0</span></button>
+    <button type="button" onclick="openCart()">🛒 Cart (<span id="cc">0</span>)</button>
   </div>
   <input id="q" placeholder="Search pens, notebooks, bags…" oninput="render()">
 </header>
@@ -64,7 +65,7 @@ footer a{color:#fff;margin:0 8px}
 <section class="hero">
   <h1>Style up your study & gifting ✨</h1>
   <p>Pens • Notebooks • Bags • Art • Gifts — from Hyderabad, delivered to you</p>
-  <button class="alt" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+  <button type="button" class="alt" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop Now</button>
 </section>
 
 <div class="cats" id="cats"></div>
@@ -73,136 +74,307 @@ footer a{color:#fff;margin:0 8px}
 <footer>
   <div><b>Gen Z Stationery & Gift World</b> – India</div>
   <div style="margin-top:8px">
-    <a id="waL" target="_blank">WhatsApp</a> |
-    <a id="igL" target="_blank">Instagram</a> |
+    <a id="waL" target="_blank" rel="noopener noreferrer">WhatsApp</a> |
+    <a id="igL" target="_blank" rel="noopener noreferrer">Instagram</a> |
     <a href="admin.html">Admin</a>
   </div>
 </footer>
-<a class="fab" id="waF" target="_blank" aria-label="WhatsApp">💬</a>
 
-<div class="ov" id="cartOv"><div class="sheet">
-  <div class="row"><b>Your Cart</b><button class="alt" onclick="closeAll()">Close</button></div>
-  <div id="cartBody"></div>
-  <div class="row"><b>Total</b><b id="tot">₹0</b></div>
-  <button style="width:100%;margin-top:10px" onclick="openCheckout()">Proceed to Order</button>
-</div></div>
+<a class="fab" id="waF" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">💬</a>
 
-<div class="ov" id="wlOv"><div class="sheet">
-  <div class="row"><b>❤️ My Wishlist</b><button class="alt" onclick="closeAll()">Close</button></div>
-  <div id="wlBody"></div>
-</div></div>
+<div class="ov" id="cartOv">
+  <div class="sheet">
+    <div class="row">
+      <b>Your Cart</b>
+      <button type="button" class="alt" onclick="closeAll()">Close</button>
+    </div>
+    <div id="cartBody"></div>
+    <div class="row"><b>Total</b><b id="tot">₹0</b></div>
+    <button type="button" style="width:100%;margin-top:10px" onclick="openCheckout()">Proceed to Order</button>
+  </div>
+</div>
 
-<div class="ov" id="coOv"><div class="sheet">
-  <div class="row"><b>Place Order</b><button class="alt" onclick="closeAll()">Close</button></div>
-  <label>Full name<input id="cn"></label>
-  <label>Mobile number (10 digits)<input id="cp" type="tel" maxlength="10"></label>
-  <label>Delivery address in Hyderabad<textarea id="ca" rows="3"></textarea></label>
-  <label>Payment<select id="pm"><option>Cash on Delivery</option><option>UPI</option></select></label>
-  <p>Total: <b id="tot2"></b></p>
-  <button style="width:100%" id="pob" onclick="placeOrder()">Place Order</button>
-  <p id="msg" style="color:#c00"></p>
-</div></div>
+<div class="ov" id="wlOv">
+  <div class="sheet">
+    <div class="row">
+      <b>❤️ My Wishlist</b>
+      <button type="button" class="alt" onclick="closeAll()">Close</button>
+    </div>
+    <div id="wlBody"></div>
+  </div>
+</div>
 
-<div class="ov" id="doneOv"><div class="sheet" id="doneBody"></div></div>
+<div class="ov" id="coOv">
+  <div class="sheet">
+    <div class="row">
+      <b>Place Order</b>
+      <button type="button" class="alt" onclick="closeAll()">Close</button>
+    </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+    <label>Full name
+      <input id="cn">
+    </label>
+
+    <label>Mobile number (10 digits)
+      <input id="cp" type="tel" maxlength="10" inputmode="numeric">
+    </label>
+
+    <label>Delivery address in Hyderabad
+      <textarea id="ca" rows="3"></textarea>
+    </label>
+
+    <label>Payment
+      <select id="pm">
+        <option>Cash on Delivery</option>
+        <option>UPI</option>
+      </select>
+    </label>
+
+    <p>Total: <b id="tot2"></b></p>
+    <button type="button" style="width:100%" id="pob" onclick="placeOrder()">Place Order</button>
+    <p id="msg" style="color:#c00"></p>
+  </div>
+</div>
+
+<div class="ov" id="doneOv">
+  <div class="sheet" id="doneBody"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="Config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const inr = n => "₹" + Number(n).toLocaleString("en-IN");
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+}[c]));
 
-let products = [], cat = "All", cart = {};
-try { cart = JSON.parse(localStorage.getItem("cart") || "{}"); } catch (e) { cart = {}; }
+let products = [];
+let cat = "All";
+let cart = {};
+let wl = {};
 
-$("waL").href = $("waF").href = "https://wa.me/" + CFG.WA + "?text=" + encodeURIComponent("Hello! I want to know about products.");
+try {
+  cart = JSON.parse(localStorage.getItem("cart") || "{}") || {};
+} catch (e) {
+  cart = {};
+}
+
+try {
+  wl = JSON.parse(localStorage.getItem("wishlist") || "{}") || {};
+} catch (e) {
+  wl = {};
+}
+
+$("waL").href = $("waF").href =
+  "https://wa.me/" + CFG.WA +
+  "?text=" + encodeURIComponent("Hello! I want to know about products.");
+
 $("igL").href = CFG.INSTA;
 
 function saveCart() {
-  try { localStorage.setItem("cart", JSON.stringify(cart)); } catch (e) {}
-  $("cc").textContent = Object.values(cart).reduce((s, i) => s + i.qty, 0);
+  try {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  } catch (e) {}
+
+  $("cc").textContent = Object.values(cart).reduce(
+    (sum, item) => sum + item.qty,
+    0
+  );
 }
 
 async function load() {
-  const { data, error } = await sb.from("products").select("*").eq("active", true).order("created_at", { ascending: false });
-  if (error) { $("grid").innerHTML = "<p>Could not load products. Check Config.js.</p>"; return; }
-  products = data;
-  $("cats").innerHTML = ["All", ...CFG.CATS].map(c => `<button class="chip ${c == cat ? "on" : ""}" onclick="cat='${c}';load2()">${c}</button>`).join("");
+  $("grid").innerHTML = `<p class="loading">Loading products…</p>`;
+
+  const { data, error } = await sb
+    .from("products")
+    .select("*")
+    .eq("active", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    $("grid").innerHTML =
+      "<p class='loading'>Could not load products. Please check Config.js and your Supabase connection.</p>";
+    return;
+  }
+
+  products = data || [];
+
+  $("cats").innerHTML = ["All", ...CFG.CATS]
+    .map(c => `
+      <button
+        type="button"
+        class="chip ${c === cat ? "on" : ""}"
+        onclick="setCategory('${esc(c)}')"
+      >${esc(c)}</button>
+    `)
+    .join("");
+
   render();
   saveCart();
 }
 
-function load2() {
-  $("cats").querySelectorAll(".chip").forEach(b => b.classList.toggle("on", b.textContent == cat));
+function setCategory(newCategory) {
+  cat = newCategory;
+
+  document.querySelectorAll("#cats .chip").forEach(button => {
+    button.classList.toggle("on", button.textContent === cat);
+  });
+
   render();
 }
 
 function render() {
-  const q = $("q").value.toLowerCase();
-  const list = products.filter(p => (cat == "All" || p.category == cat) && (p.name + " " + p.description).toLowerCase().includes(q));
-  $("grid").innerHTML = list.length ? list.map(p => `<div class="card">
-    <button class="heart ${wl[String(p.id)] ? "on" : ""}" data-wl="${p.id}" onclick="toggleWL('${p.id}')" aria-label="Wishlist">${wl[String(p.id)] ? "❤️" : "🤍"}</button>
-    ${p.image_url ? `<img loading="lazy" src="${esc(p.image_url)}" alt="${esc(p.name)}">` : '<div class="noimg">🎁</div>'}
-    <div class="b">
-      <small>${esc(p.category)}</small>
-      <h3>${esc(p.name)}</h3>
-      <small>${esc(p.description)}</small>
-      <span class="price">${inr(p.price)}</span>
-      ${stockBadge(p)}
-      ${p.stock > 0 ? `<button onclick="add('${p.id}')">Add to Cart</button>` : '<button disabled>Out of stock</button>'}
-    </div>
-  </div>`).join("") : "<p style='grid-column:1/-1;text-align:center'>No products found.</p>";
+  const query = $("q").value.toLowerCase().trim();
+
+  const list = products.filter(product => {
+    const matchesCategory = cat === "All" || product.category === cat;
+    const searchText = `${product.name || ""} ${product.description || ""}`.toLowerCase();
+    return matchesCategory && searchText.includes(query);
+  });
+
+  if (!list.length) {
+    $("grid").innerHTML =
+      "<p class='loading'>No products found.</p>";
+    return;
+  }
+
+  $("grid").innerHTML = list.map(product => {
+    const id = String(product.id);
+    const isWishlisted = Boolean(wl[id]);
+
+    return `
+      <div class="card">
+        <button
+          type="button"
+          class="heart ${isWishlisted ? "on" : ""}"
+          data-wl="${esc(id)}"
+          onclick="toggleWL('${esc(id)}')"
+          aria-label="Add to wishlist"
+        >${isWishlisted ? "❤️" : "🤍"}</button>
+
+        ${
+          product.image_url
+            ? `<img loading="lazy" src="${esc(product.image_url)}" alt="${esc(product.name)}">`
+            : '<div class="noimg">🎁</div>'
+        }
+
+        <div class="b">
+          <small>${esc(product.category)}</small>
+          <h3>${esc(product.name)}</h3>
+          <small>${esc(product.description)}</small>
+          <span class="price">${inr(product.price)}</span>
+          ${stockBadge(product)}
+
+          ${
+            Number(product.stock) > 0
+              ? `<button type="button" onclick="add('${esc(id)}')">Add to Cart</button>`
+              : '<button type="button" disabled>Out of stock</button>'
+          }
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
 function add(id) {
-  const p = products.find(x => x.id == id);
-  if (!p) return;
-  if ((cart[id] ? cart[id].qty : 0) >= (Number(p.stock) || 0)) {
-    alert("Sorry, only " + (Number(p.stock) || 0) + " in stock.");
+  id = String(id);
+  const product = products.find(item => String(item.id) === id);
+
+  if (!product) return;
+
+  const stock = Number(product.stock) || 0;
+  const currentQty = cart[id] ? cart[id].qty : 0;
+
+  if (currentQty >= stock) {
+    alert(`Sorry, only ${stock} in stock.`);
     return;
   }
-  cart[id] = cart[id] || { name: p.name, price: p.price, qty: 0 };
+
+  cart[id] = cart[id] || {
+    name: product.name,
+    price: product.price,
+    qty: 0
+  };
+
   cart[id].qty++;
-  cart[id].price = p.price;
+  cart[id].price = product.price;
+
   saveCart();
   openCart();
 }
 
-function chg(id, d) {
-  const p = products.find(x => x.id == id);
-  if (d > 0 && p && cart[id].qty >= (Number(p.stock) || 0)) {
-    alert("Sorry, only " + (Number(p.stock) || 0) + " in stock.");
+function changeQuantity(id, change) {
+  id = String(id);
+  const product = products.find(item => String(item.id) === id);
+
+  if (!cart[id]) return;
+
+  const stock = product ? Number(product.stock) || 0 : 0;
+
+  if (change > 0 && product && cart[id].qty >= stock) {
+    alert(`Sorry, only ${stock} in stock.`);
     return;
   }
-  cart[id].qty += d;
-  if (cart[id].qty <= 0) delete cart[id];
+
+  cart[id].qty += change;
+
+  if (cart[id].qty <= 0) {
+    delete cart[id];
+  }
+
   saveCart();
   openCart();
 }
 
-const total = () => Object.values(cart).reduce((s, i) => s + i.price * i.qty, 0);
+const getCartTotal = () =>
+  Object.values(cart).reduce(
+    (sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0),
+    0
+  );
 
-function closeAll() { document.querySelectorAll(".ov").forEach(o => o.classList.remove("show")); }
+function closeAll() {
+  document.querySelectorAll(".ov").forEach(overlay => {
+    overlay.classList.remove("show");
+  });
+}
 
 function openCart() {
   closeAll();
+
   const ids = Object.keys(cart);
+
   $("cartBody").innerHTML = ids.length
-    ? ids.map(id => `<div class="row">
-        <div>${esc(cart[id].name)}<br><small>${inr(cart[id].price)}</small></div>
-        <div class="qty">
-          <button onclick="chg('${id}',-1)">−</button> ${cart[id].qty} <button onclick="chg('${id}',1)">+</button>
+    ? ids.map(id => `
+        <div class="row">
+          <div>
+            ${esc(cart[id].name)}<br>
+            <small>${inr(cart[id].price)}</small>
+          </div>
+
+          <div class="qty">
+            <button type="button" onclick="changeQuantity('${esc(id)}', -1)">−</button>
+            ${cart[id].qty}
+            <button type="button" onclick="changeQuantity('${esc(id)}', 1)">+</button>
+          </div>
         </div>
-      </div>`).join("")
+      `).join("")
     : "<p>Your cart is empty.</p>";
-  $("tot").textContent = inr(total());
+
+  $("tot").textContent = inr(getCartTotal());
   $("cartOv").classList.add("show");
 }
 
 function openCheckout() {
   if (!Object.keys(cart).length) return;
+
   closeAll();
-  $("tot2").textContent = inr(total());
+  $("tot2").textContent = inr(getCartTotal());
   $("msg").textContent = "";
   $("coOv").classList.add("show");
 }
@@ -210,6 +382,240 @@ function openCheckout() {
 async function placeOrder() {
   const name = $("cn").value.trim();
   const phone = $("cp").value.trim();
+  const address = $("ca").value.trim();
+  const paymentMethod = $("pm").value;
+
+  if (
+    name.length < 2 ||
+    !/^[6-9]\d{9}$/.test(phone) ||
+    address.length < 8
+  ) {
+    $("msg").textContent =
+      "Please enter a valid name, 10-digit mobile number and full address.";
+    return;
+  }
+
+  const items = Object.entries(cart).map(([id, item]) => ({
+    id,
+    name: item.name,
+    price: item.price,
+    qty: item.qty
+  }));
+
+  const total = getCartTotal();
+  const orderNo = "GZ" + Date.now().toString().slice(-8);
+
+  $("pob").disabled = true;
+
+  const { error } = await sb.from("orders").insert({
+    order_no: orderNo,
+    customer_name: name,
+    phone,
+    address,
+    payment_method: paymentMethod,
+    items,
+    total,
+    status: paymentMethod === "UPI" ? "Awaiting UPI payment" : "New"
+  });
+
+  $("pob").disabled = false;
+
+  if (error) {
+    console.error(error);
+    $("msg").textContent = "Order failed: " + error.message;
+    return;
+  }
+
+  const itemLines = items
+    .map(item =>
+      `• ${item.name} x${item.qty} = ${inr(item.price * item.qty)}`
+    )
+    .join("\n");
+
+  const whatsappText = `*New Order ${orderNo}*\n${itemLines}\n*Total: ${inr(total)}*\nPayment: ${paymentMethod}\nName: ${name}\nPhone: ${phone}\nAddress: ${address}`;
+
+  const upiLink = `upi://pay?pa=${encodeURIComponent(CFG.UPI_ID)}&pn=${encodeURIComponent(CFG.SHOP)}&am=${total}&cu=INR&tn=${orderNo}`;
+
+  cart = {};
+  saveCart();
+  closeAll();
+  load();
+
+  $("doneBody").innerHTML = `
+    <h2>✅ Order placed!</h2>
+    <p>
+      Order No: <b>${esc(orderNo)}</b><br>
+      Total: <b>${inr(total)}</b>
+    </p>
+
+    ${
+      paymentMethod === "UPI"
+        ? `
+          <p>Pay now using any UPI app:</p>
+          <a href="${esc(upiLink)}">
+            <button type="button" style="width:100%">
+              Pay ${inr(total)} via UPI
+            </button>
+          </a>
+          <p><small>UPI ID: ${esc(CFG.UPI_ID)}</small></p>
+        `
+        : "<p>Pay cash when your order arrives.</p>"
+    }
+
+    <p>Tap below to confirm your order on WhatsApp:</p>
+
+    <a
+      target="_blank"
+      rel="noopener noreferrer"
+      href="https://wa.me/${esc(CFG.WA)}?text=${encodeURIComponent(whatsappText)}"
+    >
+      <button type="button" style="width:100%;background:#25d366">
+        Confirm on WhatsApp
+      </button>
+    </a>
+
+    <button
+      type="button"
+      class="alt"
+      style="width:100%;margin-top:8px"
+      onclick="closeAll()"
+    >Continue Shopping</button>
+  `;
+
+  $("doneOv").classList.add("show");
+}
+
+/* ===== WISHLIST ===== */
+
+function updateWishlistCount() {
+  $("wc").textContent = Object.keys(wl).length;
+}
+
+function saveWishlist() {
+  try {
+    localStorage.setItem("wishlist", JSON.stringify(wl));
+  } catch (e) {}
+
+  updateWishlistCount();
+}
+
+function updateWishlistHearts(id) {
+  document
+    .querySelectorAll(`.heart[data-wl="${CSS.escape(id)}"]`)
+    .forEach(button => {
+      const isWishlisted = Boolean(wl[id]);
+
+      button.classList.toggle("on", isWishlisted);
+      button.textContent = isWishlisted ? "❤️" : "🤍";
+    });
+}
+
+function toggleWL(id) {
+  id = String(id);
+
+  if (wl[id]) {
+    delete wl[id];
+  } else {
+    wl[id] = 1;
+  }
+
+  saveWishlist();
+  updateWishlistHearts(id);
+
+  if ($("wlOv").classList.contains("show")) {
+    openWL();
+  }
+}
+
+function openWL() {
+  closeAll();
+
+  if (products.length) {
+    Object.keys(wl).forEach(id => {
+      const stillExists = products.some(
+        product => String(product.id) === id
+      );
+
+      if (!stillExists) {
+        delete wl[id];
+      }
+    });
+
+    saveWishlist();
+  }
+
+  const wishlistProducts = products.filter(
+    product => wl[String(product.id)]
+  );
+
+  let html;
+
+  if (!products.length && Object.keys(wl).length) {
+    html = "<p>Loading your wishlist…</p>";
+  } else if (!wishlistProducts.length) {
+    html =
+      "<p>Your wishlist is empty. Tap 🤍 on any product to save it.</p>";
+  } else {
+    html = wishlistProducts.map(product => {
+      const id = String(product.id);
+
+      return `
+        <div class="row">
+          ${
+            product.image_url
+              ? `<img class="wlimg" src="${esc(product.image_url)}" alt="${esc(product.name)}">`
+              : '<div class="wlimg" style="display:flex;align-items:center;justify-content:center">🎁</div>'
+          }
+
+          <div style="flex:1">
+            ${esc(product.name)}<br>
+            <small>${esc(product.category)}</small><br>
+            <span class="price">${inr(product.price)}</span>
+          </div>
+
+          <div class="wlAct">
+            ${
+              Number(product.stock) > 0
+                ? `<button type="button" onclick="add('${esc(id)}')">Add to Cart</button>`
+                : '<button type="button" disabled>Out of stock</button>'
+            }
+
+            <button
+              type="button"
+              class="alt"
+              onclick="toggleWL('${esc(id)}')"
+            >Remove</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  $("wlBody").innerHTML = html;
+  $("wlOv").classList.add("show");
+}
+
+/* ===== INVENTORY ===== */
+
+function stockBadge(product) {
+  const stock = Number(product.stock) || 0;
+
+  if (stock <= 0) {
+    return '<span class="stk out">Out of Stock</span>';
+  }
+
+  if (stock <= 5) {
+    return `<span class="stk low">⚠️ Low Stock – only ${stock} left</span>`;
+  }
+
+  return `<span class="stk ok">In Stock: ${stock}</span>`;
+}
+
+updateWishlistCount();
+load();
+</script>
+</body>
+</html>rim();
   const addr = $("ca").value.trim();
   const pm = $("pm").value;
 
